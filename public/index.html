@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NewsShield | Live Fake News Detection</title>
+    <meta
+      name="description"
+      content="NewsShield is a fake news detection system combining local database verification with real-time web context and AI analysis."
+    />
+    <link rel="stylesheet" href="styles.css" >
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+  </head>
+  <body>
+        <div class="page-shell">
+      
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-tag">🔴 LIVE FACT DESK</span>
+          <h1>NewsShield 24</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="dot"></span>
+          <span>System Active: Database + AI Fallback</span>
+        </div>
+      </header>
+
+      <nav class="main-nav">
+        <a href="#verify">Verify Claim</a>
+        <a href="#verified-panel">Verified Feed</a>
+        <a href="#fake-panel">Fake News Watch</a>
+        <a href="#community-logs">Community Queries</a>
+        <a href="#sources">Trusted Sources</a>
+      </nav>
+
+      <section class="ticker-wrap">
+        <span class="ticker-label">Breaking Monitor</span>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="tickerTrack">
+            <span>Loading trusted headlines...</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="qa-search-bar" id="qaSection">
+        <form id="qaForm" class="qa-form">
+          <input type="text" id="qaInput" placeholder="Ask AI a general knowledge question..." required autocomplete="off">
+          <button type="submit" class="primary-button qa-button" id="qaButton">Ask AI</button>
+        </form>
+        <div id="qaResult" class="qa-result hidden">
+          <strong style="color: var(--accent);">Answer:</strong> <span id="qaAnswerText"></span>
+        </div>
+      </section>
+
+      <main>
+        <section class="hero-grid">
+          <article class="hero-panel">
+            <p class="eyebrow">Federated Fact-Checking Engine</p>
+            <h2>Cross-check claims against our local archive, Wikipedia, and DBpedia in real-time.</h2>
+            <p class="hero-copy">
+              NewsShield 24 scans our verified database first. If the claim is unknown, it automatically queries the live web and uses advanced AI to determine its accuracy, generating a confidence score and explanation for every result.
+            </p>
+            <div class="stats-grid" id="statsGrid">
+              <div class="stat-card">
+                <span class="stat-label">Verified Stories</span>
+                <strong id="stat-verified">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Fake Claims</span>
+                <strong id="stat-fake">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Trusted Sources</span>
+                <strong id="stat-sources">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Checks Run</span>
+                <strong id="stat-checks">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <section class="verify-panel" id="verify">
+            <div class="panel-head">
+              <p class="eyebrow">Verification Console</p>
+              <h3>Paste claim text or attach an image</h3>
+            </div>
+
+            <form id="verifyForm" class="verify-form">
+              <label>
+                Claim Text
+                <div class="textarea-wrapper">
+                  <button type="button" id="micButton" class="mic-button" title="Speak to type" aria-label="Voice input">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                  </button>
+                  <textarea
+                    id="newsText"
+                    name="newsText"
+                    rows="5"
+                    placeholder="Paste the news claim, viral message, or headline here..."
+                    required
+                  ></textarea>
+                </div>
+              </label>
+
+              <label>
+                Source URL (Optional)
+                <input
+                  type="url"
+                  id="sourceUrl"
+                  name="sourceUrl"
+                  placeholder="https://example.com/article"
+                />
+              </label>
+
+              <div class="dropzone" id="dropzone" tabindex="0">
+                <input type="file" id="fileInput" accept="image/*,video/*,audio/*,application/pdf" hidden />
+                <p class="dropzone-title">Paste, drop, or upload a file</p>
+                <p class="dropzone-copy">
+                  Images, audio, video, and PDFs are supported. The system uses visual & audio evidence to support text verification. (Max 15MB)
+                </p>
+                <div class="image-preview hidden" id="filePreviewWrap">
+                  <img id="filePreviewImage" alt="Attached verification preview" style="display:none;" />
+                  <div class="image-meta">
+                    <span id="fileName">No file attached</span>
+                    <button type="button" id="clearFile" class="ghost-button">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sample-strip" id="sampleStrip">
+                <span class="sample-label">Quick test:</span>
+                <div class="sample-buttons" id="sampleButtons"></div>
+              </div>
+
+              <button type="submit" class="primary-button" id="verifyButton">Run Verification</button>
+            </form>
+
+            <section class="result-panel" id="resultPanel">
+              
+              <div class="result-empty" id="resultEmptyState">
+                <p class="eyebrow">Verification Result</p>
+                <h4>Waiting for a claim</h4>
+                <p>Submit text or an image to run a multi-layered fact check.</p>
+              </div>
+
+              <div class="result-active hidden" id="resultActiveState" style="display: none;">
+                <div class="result-header">
+                  <p class="eyebrow">Verification Result</p>
+                  <h3 id="ui-status-badge" class="status-badge">Processing...</h3>
+                  
+                  <div class="confidence-bar">
+                    <div class="confidence-fill" id="ui-confidence-fill" style="width: 0%;"></div>
+                  </div>
+                  <p class="confidence-text">Confidence: <span id="ui-confidence">0</span>%</p>
+                </div>
+
+                <div class="result-details">
+                  <strong>Why this result:</strong>
+                  <p id="ui-ai-details"></p>
+                </div>
+              </div>
+
+            </section>
+          </section>
+        </section>
+
+        <section class="news-grid">
+          <section class="news-column" id="verified-panel">
+            <div class="panel-head">
+              <p class="eyebrow success">Trending Verified News</p>
+              <h3>Trusted stories from the archive</h3>
+            </div>
+            <div class="news-list" id="verifiedList"></div>
+          </section>
+
+          <section class="news-column" id="fake-panel">
+            <div class="panel-head">
+              <p class="eyebrow danger">Fake News Watch</p>
+              <h3>Claims flagged by trusted fact-check sources</h3>
+            </div>
+            <div class="news-list" id="fakeList"></div>
+          </section>
+        </section>
+
+        <section class="sources-panel" id="sources">
+          <div class="panel-head">
+            <p class="eyebrow">Trusted Source Registry</p>
+            <h3>Channels linked with the verification database</h3>
+          </div>
+          <div class="source-grid" id="sourceGrid">
+            Connected sources will appear here, showing their name, domain, and trust score.
+          </div>
+          <p style="margin-top: 24px; text-align: center; color: var(--muted); font-size: 0.95rem; font-style: italic;">
+            Many sources like this are also working to verify your claim.
+          </p>
+        </section>
+
+        <section class="sources-panel" id="community-logs" style="margin-top: 24px;">
+          <div class="panel-head">
+            <p class="eyebrow" style="color: var(--accent);">Community Queries</p>
+            <h3>What others are verifying</h3>
+          </div>
+          <div class="source-grid" id="communityLogsGrid">
+            Loading recent community queries...
+          </div>
+        </section>
+
+      </main>
+    </div>
+    
+    <footer class="footer">
+      <div class="footer-brand">
+        <span>Live Fact Desk</span>
+        <h2>NewsShield 24</h2>
+      </div>
+      
+      <div class="footer-links">
+        <a href="#verify">Verify a Claim</a>
+        <a href="#verified-panel">Trusted Feed</a>
+        <a href="#fake-panel">Fake Watchlist</a>
+        <a href="#sources">Our Sources</a>
+      </div>
+      
+      <p class="footer-copy">NewsShield is a federated fake news detection engine combining local trusted-source databases with live web cross-checking and generative AI analysis to protect public information integrity.</p>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2026 NewsShield 24. All rights reserved.</p>
+        <p>Contact: info@newsshield.com</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
